@@ -11,13 +11,13 @@ VARS_KERNEL_VERSION="$(rpm -q "${KERNEL_NAME}" --queryformat '%{VERSION}-%{RELEA
 if [[ "${KERNEL_FLAVOR}" =~ "centos" ]]; then
     DIST="el$(rpm -E '%centos')"
     # on CentOS, akmods uses full kernel version and release but no arch
-    VARS_KERNEL_VERSION="$(rpm -q kernel-cachyos --queryformat '%{VERSION}-%{RELEASE}')"
+    VARS_KERNEL_VERSION="$(rpm -q "kernel-${KERNEL_FLAVOR}" --queryformat '%{VERSION}-%{RELEASE}')"
     # enable negativo17
     cp /tmp/ublue-os-nvidia-addons/rpmbuild/SOURCES/negativo17-epel-multimedia.repo /etc/yum.repos.d/
 else
     DIST="fc$(rpm -E '%fedora')"
     # on Fedora, akmods uses full kernel version, release and arch
-    VARS_KERNEL_VERSION="$(rpm -q kernel-cachyos --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}')"
+    VARS_KERNEL_VERSION="$(rpm -q "kernel-${KERNEL_FLAVOR}" --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}')"
     # disable rpmfusion and enable negativo17
     sed -i 's/enabled=1/enabled=0/' /etc/yum.repos.d/rpmfusion-*.repo
     cp /tmp/ublue-os-nvidia-addons/rpmbuild/SOURCES/negativo17-fedora-multimedia.repo /etc/yum.repos.d/
@@ -39,7 +39,7 @@ dnf install -y \
 
 # Either successfully build and install the kernel modules, or fail early with debug output
 rpm -qa |grep nvidia
-KERNEL_VERSION="$(rpm -q kernel-cachyos --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}')"
+KERNEL_VERSION="$(rpm -q "kernel-${KERNEL_FLAVOR}" --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}')"
 NVIDIA_AKMOD_VERSION="$(basename "$(rpm -q "akmod-nvidia" --queryformat '%{VERSION}-%{RELEASE}')" ".${DIST}")"
 
 mkdir -p /etc/nvidia

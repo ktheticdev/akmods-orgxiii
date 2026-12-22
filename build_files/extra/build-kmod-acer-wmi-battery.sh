@@ -3,17 +3,13 @@
 set -oeux pipefail
 
 
-ARCH="$(rpm -E '%_arch')"
-KERNEL="$(rpm -q kernel-cachyos --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}')"
+KERNEL="$(rpm -q "kernel-${KERNEL_FLAVOR}" --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}')"
 RELEASE="$(rpm -E '%fedora')"
 
-COPR_RELEASE="42"
-
-curl -LsSf -o /etc/yum.repos.d/_copr_asan-acer-modules.repo "https://copr.fedorainfracloud.org/coprs/asan/acer-modules/repo/fedora-${COPR_RELEASE}/asan-acer-modules-fedora-${COPR_RELEASE}.repo"
+curl -LsSf --retry 5 --retry-all-errors -o /etc/yum.repos.d/_copr_asan-acer-modules.repo "https://copr.fedorainfracloud.org/coprs/asan/acer-modules/repo/fedora-${RELEASE}/asan-acer-modules-fedora-${RELEASE}.repo"
 
 ### BUILD acer-wmi-battery (succeed or fail-fast with debug output)
-dnf install -y \
-    akmod-acer-wmi-battery-*.fc${COPR_RELEASE}.${ARCH}
+dnf install -y --disablerepo='rpmfusion-*' akmod-acer-wmi-battery
 akmods --force --kernels "${KERNEL}" --kmod acer-wmi-battery
 modinfo /usr/lib/modules/${KERNEL}/extra/acer-wmi-battery/acer-wmi-battery.ko.xz > /dev/null \
 || (find /var/cache/akmods/acer-wmi-battery/ -name \*.log -print -exec cat {} \; && exit 1)

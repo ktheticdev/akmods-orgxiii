@@ -22,6 +22,9 @@ else
 
     sed -i 's@enabled=1@enabled=0@g' /etc/yum.repos.d/fedora-cisco-openh264.repo
 
+    mkdir -p /etc/dnf/libdnf5.conf.d
+    printf '[main]\noptional_metadata_types=\nretries=20\n' > /etc/dnf/libdnf5.conf.d/90-akmods.conf
+
     RPMFUSION_MIRROR_RPMS="https://mirrors.rpmfusion.org"
     if [ -n "${RPMFUSION_MIRROR}" ]; then
         RPMFUSION_MIRROR_RPMS=${RPMFUSION_MIRROR}
@@ -51,11 +54,11 @@ fi
 echo "Installing ${KERNEL_FLAVOR} kernel-cache RPMs..."
 
 # build image has no kernel so this needs nothing fancy, just install, but not UKIs
-dnf install -y --setopt=install_weak_deps=False `find /tmp/kernel_cache/*.rpm -type f | grep -v uki | xargs`
-KERNEL_VERSION=$(rpm -q kernel-cachyos | cut -d '-' -f2-)
+dnf install -y --disablerepo='rpmfusion-*' --setopt=install_weak_deps=False `find /tmp/kernel_cache/*.rpm -type f | grep -v uki | xargs`
+KERNEL_VERSION=$(rpm -q "kernel-${KERNEL_FLAVOR}" | cut -d '-' -f2-)
 
 ### PREPARE BUILD ENV
-dnf install -y \
+dnf install -y --disablerepo='rpmfusion-*' \
     akmods \
     mock \
     ruby-devel \
@@ -74,7 +77,7 @@ install -Dm644 /tmp/certs/public_key.der   /etc/pki/akmods/certs/public_key.der
 install -Dm644 /tmp/certs/private_key.priv /etc/pki/akmods/private/private_key.priv
 
 if [[ "${DUAL_SIGN}" == "true" ]]; then
-    dnf install -y rpmrebuild
+    dnf install -y --disablerepo='rpmfusion-*' rpmrebuild
     if [[ ! -s "/tmp/certs/private_key_2.priv" ]]; then
         echo "WARNING: Using test signing key. Run './generate-akmods-key' for production builds."
         cp /tmp/certs/private_key_2.priv{.test,}
@@ -91,7 +94,7 @@ fi
 if [[ "${KERNEL_FLAVOR}" =~ "centos" ]] || [[ "${KERNEL_FLAVOR}" =~ "coreos" ]] || [[ "${KERNEL_FLAVOR}" =~ "cachyos" ]]; then
     install -Dm644 /tmp/certs/public_key.der /lib/modules/"${KERNEL_VERSION}"/build/certs/signing_key.x509
     install -Dm644 /tmp/certs/private_key.priv /lib/modules/"${KERNEL_VERSION}"/build/certs/signing_key.pem
-    dnf install -y \
+    dnf install -y --disablerepo='rpmfusion-*' \
         autoconf \
         automake \
         dkms \

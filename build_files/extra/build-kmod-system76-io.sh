@@ -3,17 +3,11 @@
 set -oeux pipefail
 
 ARCH="$(rpm -E '%_arch')"
-KERNEL="$(rpm -q kernel-cachyos --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}')"
+KERNEL="$(rpm -q "kernel-${KERNEL_FLAVOR}" --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}')"
 RELEASE="$(rpm -E '%fedora')"
 
-if [[ "${RELEASE}" -ge 44 ]]; then
-    COPR_RELEASE="rawhide"
-else
-    COPR_RELEASE="${RELEASE}"
-fi
-
-curl -LsSf -o /etc/yum.repos.d/_copr_ssweeny-system76-io.repo \
-    "https://copr.fedorainfracloud.org/coprs/ssweeny/system76-hwe/repo/fedora-${COPR_RELEASE}/ssweeny-system76-hwe-fedora-${COPR_RELEASE}.repo"
+curl -LsSf --retry 5 --retry-all-errors -o /etc/yum.repos.d/_copr_ssweeny-system76-io.repo \
+    "https://copr.fedorainfracloud.org/coprs/ssweeny/system76-hwe/repo/fedora-${RELEASE}/ssweeny-system76-hwe-fedora-${RELEASE}.repo"
 
 ### BUILD system76-io (succeed or fail-fast with debug output)
 dnf install -y \

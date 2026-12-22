@@ -40,7 +40,7 @@ dnf install -y /tmp/kernel_cache/*.rpm
 if [[ "${KERNEL_FLAVOR}" == "surface" ]]; then
     KERNEL_VERSION=$(rpm -q kernel-surface|cut -d '-' -f2-)
 else
-    KERNEL_VERSION=$(rpm -q kernel-cachyos|cut -d '-' -f2-)
+    KERNEL_VERSION=$(rpm -q "kernel-${KERNEL_FLAVOR}"|cut -d '-' -f2-)
 fi
 
 if [[ "${KERNEL_FLAVOR}" =~ "centos" ]]; then
@@ -72,21 +72,14 @@ else
         sed -i "s%^#baseurl=http://download1.rpmfusion.org%baseurl=${RPMFUSION_MIRROR}%" /etc/yum.repos.d/rpmfusion-*.repo
     fi
 
-    # after F44 launches, bump to 45
-    if [[ "${RELEASE}" -ge 44 ]]; then
-        COPR_RELEASE="rawhide"
-    else
-        COPR_RELEASE="${RELEASE}"
-    fi
-
     curl -Lo /etc/yum.repos.d/_copr_ublue-os_staging.repo \
-        "https://copr.fedorainfracloud.org/coprs/ublue-os/staging/repo/fedora-${COPR_RELEASE}/ublue-os-staging-fedora-${COPR_RELEASE}.repo"
+        "https://copr.fedorainfracloud.org/coprs/ublue-os/staging/repo/fedora-${RELEASE}/ublue-os-staging-fedora-${RELEASE}.repo"
 
     curl -Lo /etc/yum.repos.d/_copr_kylegospo_oversteer.repo \
-        "https://copr.fedorainfracloud.org/coprs/kylegospo/oversteer/repo/fedora-${COPR_RELEASE}/kylegospo-oversteer-fedora-${COPR_RELEASE}.repo"
+        "https://copr.fedorainfracloud.org/coprs/kylegospo/oversteer/repo/fedora-${RELEASE}/kylegospo-oversteer-fedora-${RELEASE}.repo"
 
     curl -Lo /etc/yum.repos.d/_copr_ublue-os-akmods.repo \
-        "https://copr.fedorainfracloud.org/coprs/ublue-os/akmods/repo/fedora-${COPR_RELEASE}/ublue-os-akmods-fedora-${COPR_RELEASE}.repo"
+        "https://copr.fedorainfracloud.org/coprs/ublue-os/akmods/repo/fedora-${RELEASE}/ublue-os-akmods-fedora-${RELEASE}.repo"
 
     curl -Lo /etc/yum.repos.d/negativo17-fedora-multimedia.repo \
         "https://negativo17.org/repos/fedora-multimedia.repo"
@@ -94,27 +87,27 @@ fi
 
 if [[ -f $(find /tmp/akmods-rpms/kmods/kmod-vhba-*.rpm) ]]; then
 curl -LsSf -o /etc/yum.repos.d/_copr_rok-cdemu.repo \
-    "https://copr.fedorainfracloud.org/coprs/rok/cdemu/repo/fedora-${COPR_RELEASE}/rok-cdemu-fedora-${COPR_RELEASE}.repo"
+    "https://copr.fedorainfracloud.org/coprs/rok/cdemu/repo/fedora-${RELEASE}/rok-cdemu-fedora-${RELEASE}.repo"
 fi
 
 if [[ -f $(find /tmp/akmods-rpms/kmods/kmod-acer-wmi-battery-*.rpm) ]]; then
 curl -LsSf -o /etc/yum.repos.d/_copr_asan-acer-modules.repo \
-    "https://copr.fedorainfracloud.org/coprs/asan/acer-modules/repo/fedora-${COPR_RELEASE}/asan-acer-modules-fedora-${COPR_RELEASE}.repo"
+    "https://copr.fedorainfracloud.org/coprs/asan/acer-modules/repo/fedora-${RELEASE}/asan-acer-modules-fedora-${RELEASE}.repo"
 fi
 
 if [[ -f $(find /tmp/akmods-rpms/kmods/kmod-facetimehd-*.rpm) ]]; then
 curl -LsSf -o /etc/yum.repos.d/_copr_mulderje-facetimehd-kmod.repo \
-    "https://copr.fedorainfracloud.org/coprs/mulderje/facetimehd-kmod/repo/fedora-${COPR_RELEASE}/mulderje-facetimehd-kmod-fedora-${COPR_RELEASE}.repo"
+    "https://copr.fedorainfracloud.org/coprs/mulderje/facetimehd-kmod/repo/fedora-${RELEASE}/mulderje-facetimehd-kmod-fedora-${RELEASE}.repo"
 fi
 
 if [[ -f $(find /tmp/akmods-rpms/kmods/kmod-kvmfr-*.rpm) ]]; then
 curl -LsSf -o /etc/yum.repos.d/_copr_hikariknight-looking-glass-kvmfr.repo \
-    "https://copr.fedorainfracloud.org/coprs/hikariknight/looking-glass-kvmfr/repo/fedora-${COPR_RELEASE}/hikariknight-looking-glass-kvmfr-fedora-${COPR_RELEASE}.repo"
+    "https://copr.fedorainfracloud.org/coprs/hikariknight/looking-glass-kvmfr/repo/fedora-${RELEASE}/hikariknight-looking-glass-kvmfr-fedora-${RELEASE}.repo"
 fi
 
 if [[ -f $(find /tmp/akmods-rpms/kmods/kmod-system76-io-*.rpm) || -f $(find /tmp/akmods-rpms/kmods/kmod-system76-driver-*.rpm) ]]; then
 curl -LsSf -o /etc/yum.repos.d/_copr_ssweeny-system76-hwe.repo \
-    "https://copr.fedorainfracloud.org/coprs/ssweeny/system76-hwe/repo/fedora-${COPR_RELEASE}/ssweeny-system76-hwe-fedora-${COPR_RELEASE}.repo"
+    "https://copr.fedorainfracloud.org/coprs/ssweeny/system76-hwe/repo/fedora-${RELEASE}/ssweeny-system76-hwe-fedora-${RELEASE}.repo"
 fi
 
 if [[ -f $(find /tmp/akmods-rpms/kmods/kmod-nvidia-*.rpm) ]]; then
